@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cad-preflight"
+version = "0.1.0"
+description = "Deterministic 3D CAD geometry/DFM preflight CLI and cross-agent skill for MCP CAD workflows."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Gokturk Bora Acikgoz" },
+]
+keywords = ["cad", "dfm", "mesh", "stl", "step", "rhino", "solidworks", "mcp", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Manufacturing",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy>=1.24.0",
+    "trimesh>=4.0.0",
+    "matplotlib>=3.7.0",
+]
+
+[project.optional-dependencies]
+step = [
+    "cascadio>=0.0.13",
+]
+dev = [
+    "pytest>=7.4.0",
+]
+
+[project.scripts]
+cad-preflight = "cad_preflight.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
