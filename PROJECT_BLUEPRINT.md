@@ -1,14 +1,15 @@
 # PROJECT_BLUEPRINT: cad-preflight
 
 ## 1. Project Charter
-- **Concept:** Deterministic 3D CAD geometry/DFM preflight CLI + cross-agent `SKILL.md` for MCP CAD workflows.
-- **Target Environments:** Rhino 8/9 (Rhino MCP), SolidWorks (COM/MCP exports), and standalone parametric scripts across Claude Code, Antigravity, OpenCode, Codex CLI, and Cursor.
+- **Concept:** Deterministic 3D CAD geometry/DFM preflight CLI + cross-agent skill suite (`cad-preflight` & companion `cad-studio-render`) for MCP CAD workflows.
+- **Target Environments:** Rhino 8/9 (Rhino MCP), SolidWorks (COM/VBA/MCP exports), Blender 4.2+ (`bpy` / Blender MCP), Siemens NX (`NXOpen` Python), and standalone parametric scripts across Claude Code, Antigravity, OpenCode, Codex CLI, and Cursor.
 - **Core Capabilities:**
   - Watertightness, winding/normal consistency, and degenerate-face checks
   - Bounding-box envelope validation (`mm`), surface area (`mm^2`), volume (`mm^3` / `cm^3`), and center of mass
   - Alloy & polymer mass estimation (`42CrMo4`, `C45`, `304SS`, `6061-T6`, `7075-T6`, `Ti-6Al-4V`, `PLA`, `PETG`, `ABS`, `PA12`)
   - Headless 4-view orthographic PNG render sheet (`Top`, `Front`, `Right`, `Isometric`)
-- **Out of Scope (v0.1.0):** Siemens NX, Blender, GUI desktop wrappers, unverified API reference dumps.
+  - Companion studio product rendering skill (`cad-studio-render`) with grounded cyclorama staging, 3-point lighting, PBR materials, `50mm`–`85mm` camera framing, and visual critique across Rhino Cycles/OptiX, Blender Cycles, SolidWorks COM, and Siemens NX
+- **Out of Scope (v0.3.0):** GUI desktop wrappers, unverified API reference dumps.
 
 ## 2. Locked Repository Tree
 ```text
@@ -26,12 +27,20 @@ cad-preflight/
 │       ├── materials.py
 │       └── renderer.py
 ├── skills/
-│   └── cad-preflight/
+│   ├── cad-preflight/
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       ├── rhino-mcp.md
+│   │       ├── solidworks-export.md
+│   │       ├── blender-bpy.md
+│   │       ├── siemens-nx.md
+│   │       └── python-parametric.md
+│   └── cad-studio-render/
 │       ├── SKILL.md
 │       └── references/
-│           ├── rhino-mcp.md
-│           ├── solidworks-export.md
-│           └── python-parametric.md
+│           ├── rhino-cycles-mcp.md
+│           ├── blender-cycles-mcp.md
+│           └── solidworks-nx-capture.md
 └── examples/
     └── (populated in Batch 2 with live Rhino MCP output)
 ```
@@ -46,10 +55,12 @@ cad-preflight/
 - [x] **Batch 1:** Core CLI package (`src/cad_preflight/*`), `pyproject.toml`, `install_skill.py`
 - [x] **Batch 2:** `skills/cad-preflight/SKILL.md` + CAD-specific `references/` playbooks (`rhino-mcp.md`, `solidworks-export.md`, `python-parametric.md`) + live Rhino MCP smoke test
 - [x] **Batch 3:** Ray-probed wall-thickness NumPy fallback, `LICENSE`, `.gitignore`, `tests/test_preflight.py`, `README.md` with rendered PNG proof & `v0.1.0` release prep
+- [x] **Batch 4 (`v0.2.0`):** Added Blender 4.2+ (`references/blender-bpy.md`) and Siemens NX (`references/siemens-nx.md`) reference playbooks, updated `SKILL.md` routing, bumped package/skill version to `0.2.0`, and expanded installer tests
+- [x] **Batch 5 (`v0.3.0`):** Added companion `cad-studio-render` Agent Skill (`rhino-cycles-mcp.md`, `blender-cycles-mcp.md`, `solidworks-nx-capture.md`), upgraded `install_skill.py` with `--skill cad-preflight|cad-studio-render|all`, generated live Rhino 9 Cycles/OptiX studio render proof (`examples/rhino_flange_bracket_studio.png`), expanded tests, and bumped to `0.3.0`
 
 ## 5. Session Handoff Log
-- **Last Completed:** Batch 3 — Wall-Thickness Ray Fallback, Test Suite, Documentation & `v0.1.0` Release Prep (2026-12-14)
-- **Release Status:** Ready for `v0.1.0` git initialization, initial commit, and tag (`26/26` pytest tests passing; live Rhino 9 MCP smoke test verified with `estimated_min_thickness_mm: 6.713799` mm and exit code `0`).
+- **Last Completed:** Batch 5 (`v0.3.0`) — Companion `cad-studio-render` Skill, Multi-Skill Installer, Live Rhino 9 Cycles Studio Proof & Release Prep (2026-12-14)
+- **Release Status:** Ready for `v0.3.0` release (`27/27` pytest tests passing; live Rhino 9 Cycles/OptiX studio render proof verified visually at `examples/rhino_flange_bracket_studio.png`).
 - **Final Repository Tree:**
   ```text
   cad-preflight/
@@ -67,16 +78,25 @@ cad-preflight/
   │       ├── materials.py
   │       └── renderer.py
   ├── skills/
-  │   └── cad-preflight/
+  │   ├── cad-preflight/
+  │   │   ├── SKILL.md
+  │   │   └── references/
+  │   │       ├── rhino-mcp.md
+  │   │       ├── solidworks-export.md
+  │   │       ├── blender-bpy.md
+  │   │       ├── siemens-nx.md
+  │   │       └── python-parametric.md
+  │   └── cad-studio-render/
   │       ├── SKILL.md
   │       └── references/
-  │           ├── rhino-mcp.md
-  │           ├── solidworks-export.md
-  │           └── python-parametric.md
+  │           ├── rhino-cycles-mcp.md
+  │           ├── blender-cycles-mcp.md
+  │           └── solidworks-nx-capture.md
   ├── examples/
   │   ├── rhino_flange_bracket.stl
-  │   └── rhino_flange_bracket_preflight.png
+  │   ├── rhino_flange_bracket_preflight.png
+  │   └── rhino_flange_bracket_studio.png
   └── tests/
       └── test_preflight.py
   ```
-- **Environment State:** Editable package `cad-preflight==0.1.0` with `[dev]` (`pytest==9.2.0`) installed; Antigravity global skill installed at `~/.gemini/antigravity/skills/cad-preflight`.
+- **Environment State:** Editable package `cad-preflight==0.3.0` with `[dev]` (`pytest`) installed; Antigravity global skills installed at `~/.gemini/antigravity/skills/cad-preflight` and `~/.gemini/antigravity/skills/cad-studio-render` (`v0.3.0`).

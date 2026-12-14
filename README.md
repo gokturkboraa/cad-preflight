@@ -1,8 +1,8 @@
-# cad-preflight
+# cad-preflight (`v0.3.0`)
 
-**Deterministic 3D CAD geometry, mass, and DFM preflight CLI + cross-agent `SKILL.md` for MCP CAD workflows.**
+**Deterministic 3D CAD geometry, mass, and DFM preflight CLI + cross-agent Agent Skills (`cad-preflight` & `cad-studio-render`) for MCP CAD workflows.**
 
-`cad-preflight` gives AI coding agents and mechanical engineers a fast, reproducible verification gate for 3D CAD exports from **Rhino 8/9 (Rhino MCP)**, **SolidWorks (COM/VBA exports)**, and **standalone parametric scripts** across **Antigravity**, **Claude Code**, **OpenCode**, **Codex CLI**, and **Cursor**.
+`cad-preflight` gives AI coding agents and mechanical engineers a fast, reproducible verification gate and companion studio rendering workflow for 3D CAD exports from **Rhino 8/9 (Rhino MCP)**, **SolidWorks (COM/VBA exports)**, **Blender 4.2+ (`bpy` / Blender MCP)**, **Siemens NX (`NXOpen` Python)**, and **standalone parametric scripts** across **Antigravity**, **Claude Code**, **OpenCode**, **Codex CLI**, and **Cursor**.
 
 ---
 
@@ -36,6 +36,12 @@ cad-preflight check examples/rhino_flange_bracket.stl \
 | **Ray-Probed Min Wall** | `6.714 mm` (analytical M6 hole-to-edge web = `6.700 mm`, threshold `>= 3.000 mm`) |
 | **Envelope Check** | PASS within `120.00 x 100.00 x 50.00 mm` |
 
+### Live Rhino 9 Cycles Studio Render Proof (`cad-studio-render`)
+
+After passing `cad-preflight` (`exit_code: 0`, `bounds_min_mm[2] = 0.0 mm`), the same `6061-T6` aluminum flange bracket was staged non-destructively in Rhino 9 MCP (`_Studio_Stage` satin charcoal floor at `Z = 0.0`, 3-point softbox/rim/fill lighting, `PhysicallyBasedMaterial`, `70mm` lens) and rendered via Cycles/OptiX:
+
+![Rhino 9 Cycles Studio Render Proof](examples/rhino_flange_bracket_studio.png)
+
 ---
 
 ## Features
@@ -44,7 +50,9 @@ cad-preflight check examples/rhino_flange_bracket.stl \
 - **Dimensional & Mass Telemetry (`mm` / `g`):** Axis-aligned bounding box, bounds, surface area (`mm^2`), exact solid volume (`mm^3` / `cm^3`), volume-weighted center of mass, and alloy/polymer mass estimation.
 - **DFM Checks:** Axis-aligned & reorientable bounding-envelope checks (`--max-envelope`) and ray-probed minimum wall-thickness inspection (`--min-feature`) with a deterministic vectorized NumPy Möller–Trumbore ray-triangle fallback when `rtree` is not installed.
 - **Headless 4-View Orthographic Render Sheet:** Agg-backend Matplotlib 2x2 sheet (`TOP (XY)`, `ISOMETRIC`, `FRONT (XZ)`, `RIGHT (YZ)`) with engineering telemetry header for visual inspection by humans or vision-capable agents.
-- **Cross-Agent Skill Bundle:** Standards-compliant [SKILL.md](skills/cad-preflight/SKILL.md) with environment-specific CAD playbooks: [Rhino 8/9 MCP](skills/cad-preflight/references/rhino-mcp.md), [SolidWorks Export & Repair](skills/cad-preflight/references/solidworks-export.md), and [Python Parametric (`cadquery` / `build123d` / `trimesh`)](skills/cad-preflight/references/python-parametric.md).
+- **Cross-Agent Skill Suite (`v0.3.0`):**
+  - **[`cad-preflight`](skills/cad-preflight/SKILL.md):** Geometry, mass, DFM checks, and repair routing across [Rhino 8/9 MCP](skills/cad-preflight/references/rhino-mcp.md), [SolidWorks Export & Repair](skills/cad-preflight/references/solidworks-export.md), [Blender 4.2+ (`bpy` / Blender MCP)](skills/cad-preflight/references/blender-bpy.md), [Siemens NX (`NXOpen` Python)](skills/cad-preflight/references/siemens-nx.md), and [Python Parametric (`cadquery` / `build123d` / `trimesh`)](skills/cad-preflight/references/python-parametric.md).
+  - **[`cad-studio-render`](skills/cad-studio-render/SKILL.md):** Preflight-gated studio rendering workflow (grounded cyclorama, 3-point lighting, PBR materials, `50mm`–`85mm` camera framing, and visual critique) across [Rhino 8/9 Cycles MCP](skills/cad-studio-render/references/rhino-cycles-mcp.md), [Blender 4.2+ Cycles](skills/cad-studio-render/references/blender-cycles-mcp.md), and [SolidWorks / Siemens NX Capture + Cycles Handoff](skills/cad-studio-render/references/solidworks-nx-capture.md).
 
 ---
 
@@ -129,20 +137,23 @@ Custom densities can be passed directly (e.g., `--material 8.96` or `--material 
 
 ## Cross-Agent Skill Installation
 
-Install `skills/cad-preflight/` directly into your agent environment using `install_skill.py`:
+Install both skills (`cad-preflight` and `cad-studio-render`, default `--skill all`) or a single skill into your agent environment using `install_skill.py`:
 
 ```bash
-# Google Antigravity (~/.gemini/antigravity/skills/cad-preflight)
+# Google Antigravity (~/.gemini/antigravity/skills/{cad-preflight,cad-studio-render})
 python install_skill.py --target antigravity
 
-# Claude Code (~/.claude/skills/cad-preflight)
+# Claude Code (~/.claude/skills/{cad-preflight,cad-studio-render})
 python install_skill.py --target claude
 
-# Cross-agent global (~/.agents/skills/cad-preflight)
+# Cross-agent global (~/.agents/skills/{cad-preflight,cad-studio-render})
 python install_skill.py --target agents-global
 
-# Project-local (<project>/.agents/skills/cad-preflight)
+# Project-local (<project>/.agents/skills/{cad-preflight,cad-studio-render})
 python install_skill.py --target agents-project --project-dir /path/to/project
+
+# Install only one skill bundle (cad-preflight or cad-studio-render)
+python install_skill.py --target antigravity --skill cad-studio-render
 
 # All global targets at once (add --dry-run to preview paths first)
 python install_skill.py --target all

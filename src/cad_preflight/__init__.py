@@ -16,7 +16,7 @@ from cad_preflight.materials import (
 )
 from cad_preflight.renderer import render_orthographic_sheet
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "__version__",

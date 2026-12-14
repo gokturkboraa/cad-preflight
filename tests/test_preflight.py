@@ -401,27 +401,77 @@ def test_cli_exit_codes_and_json_schema(tmp_path: Path, capsys: pytest.CaptureFi
 
 
 # ---------------------------------------------------------------------------
-# 6. Cross-agent skill installer (agents-project)
+# 6. Cross-agent multi-skill installer (agents-project)
 # ---------------------------------------------------------------------------
 
 
 def test_install_skill_agents_project(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     installer = _load_install_skill_module()
 
-    # Dry-run leaves disk untouched
+    # Dry-run (default --skill all) leaves disk untouched
     rc_dry = installer.main(["--target", "agents-project", "--project-dir", str(tmp_path), "--dry-run"])
     assert rc_dry == 0
     out_dry = capsys.readouterr().out
     assert "[DRY-RUN]" in out_dry
-    expected_dest = tmp_path / ".agents" / "skills" / "cad-preflight"
-    assert not expected_dest.exists()
+    preflight_dest = tmp_path / ".agents" / "skills" / "cad-preflight"
+    studio_dest = tmp_path / ".agents" / "skills" / "cad-studio-render"
+    assert not preflight_dest.exists()
+    assert not studio_dest.exists()
 
-    # Real install copies SKILL.md and all three CAD-specific reference playbooks
+    # Real install (--skill all) copies both cad-preflight and cad-studio-render with all reference playbooks
     rc_real = installer.main(["--target", "agents-project", "--project-dir", str(tmp_path)])
     assert rc_real == 0
     out_real = capsys.readouterr().out
-    assert "[INSTALLED]" in out_real
-    assert (expected_dest / "SKILL.md").is_file()
-    for ref_name in ("rhino-mcp.md", "solidworks-export.md", "python-parametric.md"):
-        assert (expected_dest / "references" / ref_name).is_file()
-    assert not (expected_dest / "references" / "mcp-cad-integration.md").exists()
+    assert "[INSTALLED] cad-preflight" in out_real
+    assert "[INSTALLED] cad-studio-render" in out_real
+
+    assert (preflight_dest / "SKILL.md").is_file()
+    for ref_name in (
+        "rhino-mcp.md",
+        "solidworks-export.md",
+        "python-parametric.md",
+        "blender-bpy.md",
+        "siemens-nx.md",
+    ):
+        assert (preflight_dest / "references" / ref_name).is_file()
+    assert not (preflight_dest / "references" / "mcp-cad-integration.md").exists()
+
+    assert (studio_dest / "SKILL.md").is_file()
+    for ref_name in (
+        "rhino-cycles-mcp.md",
+        "blender-cycles-mcp.md",
+        "solidworks-nx-capture.md",
+    ):
+        assert (studio_dest / "references" / ref_name).is_file()
+
+
+def test_install_skill_single_selection_and_source_guard(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    installer = _load_install_skill_module()
+
+    # Single-skill install only writes the selected skill
+    rc_single = installer.main(
+        ["--target", "agents-project", "--project-dir", str(tmp_path), "--skill", "cad-studio-render"]
+    )
+    assert rc_single == 0
+    out_single = capsys.readouterr().out
+    assert "[INSTALLED] cad-studio-render" in out_single
+    assert (tmp_path / ".agents" / "skills" / "cad-studio-render" / "SKILL.md").is_file()
+    assert not (tmp_path / ".agents" / "skills" / "cad-preflight").exists()
+
+    # --source with --skill all is rejected cleanly
+    rc_bad = installer.main(
+        [
+            "--target",
+            "agents-project",
+            "--project-dir",
+            str(tmp_path),
+            "--skill",
+            "all",
+            "--source",
+            str(tmp_path),
+        ]
+    )
+    assert rc_bad == 1
+    assert "--source" in capsys.readouterr().err

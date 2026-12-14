@@ -1,11 +1,11 @@
 ---
 name: cad-preflight
-description: Deterministic 3D CAD geometry, mass, and DFM preflight verification for Rhino MCP, SolidWorks exports, and parametric mesh scripts. Use whenever you generate, modify, or export 3D parts (.stl, .step, .3mf, .obj, .ply, .glb) and need to verify watertightness, outward normals, degenerate faces, bounding envelope (mm), minimum wall thickness, alloy/polymer mass (g), and visually inspect a 4-view orthographic PNG render sheet before handing off CAD output.
+description: Deterministic 3D CAD geometry, mass, and DFM preflight verification for Rhino MCP, SolidWorks exports, Blender (bpy / Blender MCP), Siemens NX (NXOpen), and parametric mesh scripts. Use whenever you generate, modify, or export 3D parts (.stl, .step, .3mf, .obj, .ply, .glb) and need to verify watertightness, outward normals, degenerate faces, bounding envelope (mm), minimum wall thickness, alloy/polymer mass (g), and visually inspect a 4-view orthographic PNG render sheet before handing off CAD output.
 license: MIT
 compatibility: Requires Python >=3.10 and the cad-preflight CLI on PATH (optional cad-preflight[step] extra for .step/.stp). Works with Antigravity, Claude Code, Codex CLI, OpenCode, and Cursor.
 metadata:
   author: Gokturk Bora Acikgoz
-  version: "0.1.0"
+  version: "0.3.0"
   category: cad-dfm
 ---
 
@@ -16,7 +16,7 @@ Use `cad-preflight` as a deterministic quality gate after generating or exportin
 ## Core Workflow
 
 1. **Export in Millimeters (`mm`)**
-   - Export the target solid or assembly from your CAD environment (Rhino MCP, SolidWorks, or parametric script) as binary `.stl`, `.3mf`, `.obj`, `.ply`, `.glb`, or `.step`/`.stp` (requires `pip install "cad-preflight[step]"`).
+   - Export the target solid or assembly from your CAD environment (Rhino MCP, SolidWorks, Blender, Siemens NX, or parametric script) as binary `.stl`, `.3mf`, `.obj`, `.ply`, `.glb`, or `.step`/`.stp` (requires `pip install "cad-preflight[step]"`).
    - Default unit is `mm`. If the source file is exported in another unit, pass `--unit cm|m|in`.
 
 2. **Run Deterministic Preflight + 4-View Render**
@@ -91,4 +91,6 @@ Read only the playbook matching the active CAD environment before exporting or r
 | :--- | :--- | :--- |
 | **Rhino 8 / Rhino 9 (Rhino MCP)** | [references/rhino-mcp.md](references/rhino-mcp.md) | `list_slots`/`spawn_slot`, headless `run_python` via `__rhino_doc__`, millimeter `FileStl.Write` & AP214 `FileStp.Write`, RhinoCommon + Rhino command failure-to-fix table |
 | **SolidWorks (Desktop / COM / VBA)** | [references/solidworks-export.md](references/solidworks-export.md) | Millimeter `.stl`/`.step` rules, assembly merge & tessellation pitfalls, `win32com.client` & VBA export scripts, SolidWorks failure-to-fix table |
+| **Blender 4.2+ (`bpy` / Blender MCP)** | [references/blender-bpy.md](references/blender-bpy.md) | Headless `--background --python` & Blender MCP workflows, C++ `bpy.ops.wm.stl_export`, meter-to-mm scaling & `transform_apply`, `bmesh` / `bpy.ops.mesh` + Solidify failure-to-fix table |
+| **Siemens NX (`NXOpen` Python)** | [references/siemens-nx.md](references/siemens-nx.md) | Headless `run_journal.exe` (`UGII_BASE_DIR`) & interactive Journal Player, `CreateStlCreator` & `CreateStepCreator` (`Ap214`/`Ap242`, `LayerMask`), millimeter check, NX failure-to-fix table |
 | **Python Parametric (`cadquery`, `build123d`, `trimesh`)** | [references/python-parametric.md](references/python-parametric.md) | Direct `cad_preflight` Python API (`inspect_mesh`, `inspect_file`, `render_orthographic_sheet`) loops, tessellation tolerance tuning, `trimesh.repair` patterns |
