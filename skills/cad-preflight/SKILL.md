@@ -83,5 +83,12 @@ When invoked with `--json`, parse:
 - `checks`: list of `{code, name, passed, severity, message, details}`
 - `render_path`: path to generated PNG or `null`
 
-## CAD Integration Playbooks
-For copy-pasteable export, preflight, and geometry-repair recipes in Rhino 8/9 MCP, SolidWorks COM/VBA, and standalone Python mesh scripts, read [references/mcp-cad-integration.md](references/mcp-cad-integration.md).
+## Reference Routing
+
+Read only the playbook matching the active CAD environment before exporting or repairing geometry:
+
+| Active CAD Environment | Playbook to Read | Covers |
+| :--- | :--- | :--- |
+| **Rhino 8 / Rhino 9 (Rhino MCP)** | [references/rhino-mcp.md](references/rhino-mcp.md) | `list_slots`/`spawn_slot`, headless `run_python` via `__rhino_doc__`, millimeter `FileStl.Write` & AP214 `FileStp.Write`, RhinoCommon + Rhino command failure-to-fix table |
+| **SolidWorks (Desktop / COM / VBA)** | [references/solidworks-export.md](references/solidworks-export.md) | Millimeter `.stl`/`.step` rules, assembly merge & tessellation pitfalls, `win32com.client` & VBA export scripts, SolidWorks failure-to-fix table |
+| **Python Parametric (`cadquery`, `build123d`, `trimesh`)** | [references/python-parametric.md](references/python-parametric.md) | Direct `cad_preflight` Python API (`inspect_mesh`, `inspect_file`, `render_orthographic_sheet`) loops, tessellation tolerance tuning, `trimesh.repair` patterns |

@@ -44,7 +44,7 @@ cad-preflight check examples/rhino_flange_bracket.stl \
 - **Dimensional & Mass Telemetry (`mm` / `g`):** Axis-aligned bounding box, bounds, surface area (`mm^2`), exact solid volume (`mm^3` / `cm^3`), volume-weighted center of mass, and alloy/polymer mass estimation.
 - **DFM Checks:** Axis-aligned & reorientable bounding-envelope checks (`--max-envelope`) and ray-probed minimum wall-thickness inspection (`--min-feature`) with a deterministic vectorized NumPy Möller–Trumbore ray-triangle fallback when `rtree` is not installed.
 - **Headless 4-View Orthographic Render Sheet:** Agg-backend Matplotlib 2x2 sheet (`TOP (XY)`, `ISOMETRIC`, `FRONT (XZ)`, `RIGHT (YZ)`) with engineering telemetry header for visual inspection by humans or vision-capable agents.
-- **Cross-Agent Skill Bundle:** Standards-compliant [SKILL.md](skills/cad-preflight/SKILL.md) and [MCP/CAD Integration Reference](skills/cad-preflight/references/mcp-cad-integration.md).
+- **Cross-Agent Skill Bundle:** Standards-compliant [SKILL.md](skills/cad-preflight/SKILL.md) with environment-specific CAD playbooks: [Rhino 8/9 MCP](skills/cad-preflight/references/rhino-mcp.md), [SolidWorks Export & Repair](skills/cad-preflight/references/solidworks-export.md), and [Python Parametric (`cadquery` / `build123d` / `trimesh`)](skills/cad-preflight/references/python-parametric.md).
 
 ---
 

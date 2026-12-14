@@ -416,10 +416,12 @@ def test_install_skill_agents_project(tmp_path: Path, capsys: pytest.CaptureFixt
     expected_dest = tmp_path / ".agents" / "skills" / "cad-preflight"
     assert not expected_dest.exists()
 
-    # Real install copies SKILL.md and references/mcp-cad-integration.md
+    # Real install copies SKILL.md and all three CAD-specific reference playbooks
     rc_real = installer.main(["--target", "agents-project", "--project-dir", str(tmp_path)])
     assert rc_real == 0
     out_real = capsys.readouterr().out
     assert "[INSTALLED]" in out_real
     assert (expected_dest / "SKILL.md").is_file()
-    assert (expected_dest / "references" / "mcp-cad-integration.md").is_file()
+    for ref_name in ("rhino-mcp.md", "solidworks-export.md", "python-parametric.md"):
+        assert (expected_dest / "references" / ref_name).is_file()
+    assert not (expected_dest / "references" / "mcp-cad-integration.md").exists()

@@ -29,7 +29,9 @@ cad-preflight/
 │   └── cad-preflight/
 │       ├── SKILL.md
 │       └── references/
-│           └── mcp-cad-integration.md
+│           ├── rhino-mcp.md
+│           ├── solidworks-export.md
+│           └── python-parametric.md
 └── examples/
     └── (populated in Batch 2 with live Rhino MCP output)
 ```
@@ -42,7 +44,7 @@ cad-preflight/
 ## 4. Batch Execution Tracker
 - [x] **Planning:** Pivoted to `cad-preflight` (v2.0 Blueprint)
 - [x] **Batch 1:** Core CLI package (`src/cad_preflight/*`), `pyproject.toml`, `install_skill.py`
-- [x] **Batch 2:** `skills/cad-preflight/SKILL.md` + `references/mcp-cad-integration.md` + live Rhino MCP smoke test
+- [x] **Batch 2:** `skills/cad-preflight/SKILL.md` + CAD-specific `references/` playbooks (`rhino-mcp.md`, `solidworks-export.md`, `python-parametric.md`) + live Rhino MCP smoke test
 - [x] **Batch 3:** Ray-probed wall-thickness NumPy fallback, `LICENSE`, `.gitignore`, `tests/test_preflight.py`, `README.md` with rendered PNG proof & `v0.1.0` release prep
 
 ## 5. Session Handoff Log
@@ -68,7 +70,9 @@ cad-preflight/
   │   └── cad-preflight/
   │       ├── SKILL.md
   │       └── references/
-  │           └── mcp-cad-integration.md
+  │           ├── rhino-mcp.md
+  │           ├── solidworks-export.md
+  │           └── python-parametric.md
   ├── examples/
   │   ├── rhino_flange_bracket.stl
   │   └── rhino_flange_bracket_preflight.png
