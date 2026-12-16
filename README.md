@@ -1,4 +1,4 @@
-# cad-preflight (`v0.3.0`)
+# cad-preflight (`v0.3.1`)
 
 **Deterministic 3D CAD geometry, mass, and DFM preflight CLI + cross-agent Agent Skills (`cad-preflight` & `cad-studio-render`) for MCP CAD workflows.**
 
@@ -44,13 +44,51 @@ After passing `cad-preflight` (`exit_code: 0`, `bounds_min_mm[2] = 0.0 mm`), the
 
 ---
 
+## Live Blender MCP Proof (`Blender 4.3.2`)
+
+Modeled directly in a live **Blender 4.3.2** session via Blender MCP (`execute_blender_code`, `solver='EXACT'` booleans, `bmesh` manifold verification, `bpy.ops.wm.stl_export` at `1 BU = 1 mm`) as a watertight `304SS` stepped motor mount hub (`examples/blender_motor_hub.stl`) and verified headless with `cad-preflight`:
+
+![Blender MCP Preflight Sheet](examples/blender_motor_hub_preflight.png)
+
+```bash
+cad-preflight check examples/blender_motor_hub.stl \
+  --material 304SS \
+  --max-envelope 100x100x60 \
+  --min-feature 2.5 \
+  --render examples/blender_motor_hub_preflight.png \
+  --json
+```
+
+### Verified CLI / JSON Output Metrics (Blender MCP)
+
+| Metric | Verified Value |
+| :--- | :--- |
+| **Exit Code / Status** | `0` (`[PASS]`, `passed: true`) |
+| **Topology** | `body_count: 1`, `vertex_count: 1,321`, `face_count: 2,666` |
+| **Watertight & Normals** | `is_watertight: true`, `is_winding_consistent: true`, `has_inverted_normals: false`, `degenerate_face_count: 0` |
+| **Bounding Box (`mm`)** | `84.000 x 84.000 x 42.000` (`min: [-42, -42, 0]`, `max: [42, 42, 42]`) |
+| **Surface Area** | `20,811.443 mm^2` |
+| **Volume** | `90,763.724 mm^3` (`90.764 cm^3`) |
+| **Center of Mass (`mm`)** | `(0.000, 0.000, 15.581)` (`volume` basis) |
+| **Estimated Mass (`304SS`)** | `726.110 g` (`8.00 g/cm^3`) |
+| **Ray-Probed Min Wall** | `5.759 mm` (analytical flange bolt-hole radial web = `5.750 mm`, threshold `>= 2.500 mm`) |
+| **Envelope Check** | PASS within `100.00 x 100.00 x 60.00 mm` |
+
+### Live Blender Cycles Studio Render Proof (`cad-studio-render`)
+
+After passing `cad-preflight` (`exit_code: 0`, `bounds_min_mm[2] = 0.0 mm`, `center_of_mass_mm = (0.0, 0.0, 15.581)`), the exact `304SS` motor mount hub in the live Blender 4.3.2 scene was staged non-destructively (`_Studio_Stage` matte warm-stone cyclorama seated at `Z = 0.0 mm`, `_Studio_Lights` 3-point `AREA` key/fill/rim rig, procedural brushed `304SS` `Principled BSDF` + `WEIGHTED_NORMAL`, `70mm` lens aimed at `center_of_mass_mm`) and rendered via **Cycles OPTIX** with **OpenImageDenoise** (`RGB_ALBEDO_NORMAL`, `1440 x 900`, `160` adaptive samples):
+
+![Blender Cycles Studio Render Proof](examples/blender_motor_hub_studio.png)
+
+---
+
 ## Features
 
 - **Topology & Mesh Integrity:** Watertightness (`open_edge_count`, `non_manifold_edge_count`), triangle winding consistency, outward/inverted normal detection (signed volume), and degenerate triangle detection.
 - **Dimensional & Mass Telemetry (`mm` / `g`):** Axis-aligned bounding box, bounds, surface area (`mm^2`), exact solid volume (`mm^3` / `cm^3`), volume-weighted center of mass, and alloy/polymer mass estimation.
 - **DFM Checks:** Axis-aligned & reorientable bounding-envelope checks (`--max-envelope`) and ray-probed minimum wall-thickness inspection (`--min-feature`) with a deterministic vectorized NumPy Möller–Trumbore ray-triangle fallback when `rtree` is not installed.
 - **Headless 4-View Orthographic Render Sheet:** Agg-backend Matplotlib 2x2 sheet (`TOP (XY)`, `ISOMETRIC`, `FRONT (XZ)`, `RIGHT (YZ)`) with engineering telemetry header for visual inspection by humans or vision-capable agents.
-- **Cross-Agent Skill Suite (`v0.3.0`):**
+- **Cross-Agent Skill Suite (`v0.3.1`):**
   - **[`cad-preflight`](skills/cad-preflight/SKILL.md):** Geometry, mass, DFM checks, and repair routing across [Rhino 8/9 MCP](skills/cad-preflight/references/rhino-mcp.md), [SolidWorks Export & Repair](skills/cad-preflight/references/solidworks-export.md), [Blender 4.2+ (`bpy` / Blender MCP)](skills/cad-preflight/references/blender-bpy.md), [Siemens NX (`NXOpen` Python)](skills/cad-preflight/references/siemens-nx.md), and [Python Parametric (`cadquery` / `build123d` / `trimesh`)](skills/cad-preflight/references/python-parametric.md).
   - **[`cad-studio-render`](skills/cad-studio-render/SKILL.md):** Preflight-gated studio rendering workflow (grounded cyclorama, 3-point lighting, PBR materials, `50mm`–`85mm` camera framing, and visual critique) across [Rhino 8/9 Cycles MCP](skills/cad-studio-render/references/rhino-cycles-mcp.md), [Blender 4.2+ Cycles](skills/cad-studio-render/references/blender-cycles-mcp.md), and [SolidWorks / Siemens NX Capture + Cycles Handoff](skills/cad-studio-render/references/solidworks-nx-capture.md).
 

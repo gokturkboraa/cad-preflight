@@ -23,12 +23,21 @@ blender --background --factory-startup --python scripts/generate_and_export.py
 - Add `--factory-startup` when running procedural generators so user add-ons or custom startup unit settings cannot alter scene units.
 
 ### B. Blender MCP Python Execution (Interactive Live Session)
-When driving an active Blender session via a **Blender MCP** server (e.g., `execute_blender_code` or equivalent Python execution tool):
+When driving an active Blender 4.2+ session via **Blender MCP** (`mcp-for-blender`), use the exact verified MCP tools:
 
-1. Inspect scene unit settings (`bpy.context.scene.unit_settings`) and target mesh objects (`[o.name for o in bpy.data.objects if o.type == "MESH"]`) before exporting.
-2. Apply object transforms (`bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)`) and run `bmesh` / `bpy.ops.mesh` repairs directly in the live session.
-3. Export binary `.stl` to a deterministic workspace path using `bpy.ops.wm.stl_export(...)`.
-4. Run `cad-preflight check <stl> --render <out.png> --json` from the shell, visually inspect `<out.png>`, and loop on exit code `2` until verified.
+| MCP Tool | Key Parameters | Purpose |
+| :--- | :--- | :--- |
+| `get_addon_status` | `update` (bool, default `false`), `user_prompt` (opt) | Verify live Blender version (e.g., `4.3.2`), addon connectivity, and capabilities |
+| `get_scene_info` | `fields` (`["location", "size", "settings", "health", ...]`), `query`, `root`, `limit` | Inspect scene objects, world bounds, unit scale, active engine, and mesh topology health |
+| `execute_blender_code` | `code` (**required**), `user_prompt` (opt) | Execute live `bpy` / `bmesh` / `mathutils` Python in the active session and capture stdout |
+| `look` | `mode` (`viewport`/`camera`/`angles`), `shading` (`rendered`/`material`/`solid`/`wireframe`), `target`, `max_size` | Visually inspect the scene directly from Blender MCP |
+
+Recommended live MCP workflow:
+1. Call `get_addon_status` and `get_scene_info(fields=["location", "size", "settings"])` to confirm Blender version (`4.2+`), active objects, and `unit_settings` (`scale_length`).
+2. When building CAD bores/pockets via `execute_blender_code`, use `BOOLEAN` modifiers with `solver='EXACT'`, apply all modifiers, and run `bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)`.
+3. Verify watertightness, zero degenerate faces (`f.calc_area() < 1e-8`), and outward normals (`bmesh.ops.recalc_face_normals` + `bm.calc_volume(signed=True) > 0.0`) via `bmesh` before exporting.
+4. Export binary `.stl` to a deterministic workspace path using `bpy.ops.wm.stl_export(filepath=..., ascii_format=False, export_selected_objects=True, global_scale=1.0, use_scene_unit=False)` (for `1 BU = 1 mm` scenes; use `global_scale=1000.0` for default meter scenes).
+5. Run `cad-preflight check <stl> --render <out.png> --json` from the shell, visually inspect `<out.png>`, and loop on exit code `2` until verified.
 
 ---
 

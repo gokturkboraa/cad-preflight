@@ -16,10 +16,22 @@ blender --background --factory-startup --python scripts/blender_studio_render.py
 ```
 
 ### B. Blender MCP Interactive Workflow
-When driving a live Blender 4.2+ session via a Blender MCP Python execution tool (e.g., `execute_blender_code`):
-1. Run `cad-preflight check <model> --json` first to verify outward normals and millimeter extents.
-2. Execute the staging, lighting, shader, and camera script below in the live session.
-3. Call `bpy.ops.view3d.camera_to_view_selected()` inside the active 3D viewport context for instant framing, render to PNG (`bpy.ops.render.render(write_still=True)`), inspect the PNG visually, and iterate.
+When driving a live Blender 4.2+ session via **Blender MCP** (`mcp-for-blender`), use the exact verified MCP tools:
+- `get_addon_status` — verify live Blender version (`4.2+`, verified on `4.3.2`) and server health.
+- `get_scene_info(fields=["location", "size", "settings"])` — inspect existing scene objects, bounds, render engine, and unit scale.
+- `execute_blender_code(code=...)` — execute `bpy` / `bmesh` staging, Cycles configuration, and `bpy.ops.render.render(write_still=True)` (only `code` is required; `user_prompt` is optional).
+- `look(mode="camera", shading="rendered")` — optional fast viewport/camera visual sanity check inside Blender.
+
+Recommended live MCP workflow:
+1. Run `cad-preflight check <model> --json` first to verify outward normals, `bounds_min_mm[2]`, and `center_of_mass_mm`.
+2. Execute the non-destructive staging (`_Studio_Stage`, `_Studio_Lights`), `Principled BSDF` shader, 3-point `AREA` lighting, and `70mm` camera script via `execute_blender_code`.
+3. Render a fast preview (e.g., `720x450` @ `32`–`48` samples on `OPTIX`), visually inspect the PNG, tune exposure/contact shadow/framing, and render the final high-res PNG (`1440x900` @ `160` samples).
+
+> **Verified Blender 4.1+ / 4.3 API & Scale Nuances:**
+> - **`mesh.use_auto_smooth` was removed in Blender 4.1+.** For crisp CAD chamfers and bore edges without modifying geometry, mark edges above `~28°` sharp in `bmesh` (`e.smooth = False` when `e.calc_face_angle(0.0) > math.radians(28.0)`), set faces smooth (`f.smooth = True`), and attach a `WEIGHTED_NORMAL` modifier (`keep_sharp = True`).
+> - **OpenImageDenoise:** Set `scene.cycles.use_denoising = True`, `scene.cycles.denoiser = "OPENIMAGEDENOISE"`, and `scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"` alongside `OPTIX` -> `CUDA` -> `CPU` GPU fallback.
+> - **Raw Millimeter (`1 BU = 1 mm`) vs Meter (`global_scale=0.001`) Scenes:** Cycles inverse-square light falloff and camera clip planes operate in raw Blender units (`BU`), regardless of `unit_settings.scale_length`. When staging an already-authored `1 BU = 1 mm` CAD scene directly (without re-importing at `0.001`), set `clip_start = 1.0`, `clip_end = 10000.0`, and scale `AREA` light `energy` proportionally to `dist^2` (e.g., `1.2e5`–`5.6e5 W` at `~200–260 BU`), or import the `.stl` into a meter scene with `global_scale=0.001` where standard physical Watts (`10`–`200 W`) apply.
+> - **Camera-Aligned Cyclorama:** Rotate the curved cyclorama sweep around `Z` to match camera azimuth so the seamless vertical sweep sits directly behind the part with zero horizon seam.
 
 ---
 
@@ -76,6 +88,8 @@ def configure_cycles(scene: bpy.types.Scene, width: int, height: int, samples: i
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.015
     scene.cycles.use_denoising = True
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
     scene.render.resolution_x = width
     scene.render.resolution_y = height
     scene.render.resolution_percentage = 100
@@ -123,7 +137,7 @@ def build_cyclorama(center: Vector, min_z: float, diag: float) -> bpy.types.Obje
     """Create a smooth curved L-cyclorama seated strictly at Z = min_z."""
     span = max(diag * 10.0, 1.5)
     radius = diag * 1.6
-    bpy.ops.mesh.primitive_plane_add(size=span, location=(center.X, center.Y, min_z))
+    bpy.ops.mesh.primitive_plane_add(size=span, location=(center.x, center.y, min_z))
     cyc = bpy.context.active_object
     cyc.name = "Studio_Cyclorama"
 

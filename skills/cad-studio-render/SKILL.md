@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python >=3.10 and cad-preflight CLI on PATH, plus one active rendering environment (Rhino 8/9 MCP, Blender 4.2+ headless or Blender MCP, SolidWorks COM, or Siemens NX NXOpen). Works with Antigravity, Claude Code, Codex CLI, OpenCode, and Cursor.
 metadata:
   author: gokturkboraa
-  version: "0.3.0"
+  version: "0.3.1"
   category: cad-visualization
 ---
 

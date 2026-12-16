@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python >=3.10 and the cad-preflight CLI on PATH (optional cad-preflight[step] extra for .step/.stp). Works with Antigravity, Claude Code, Codex CLI, OpenCode, and Cursor.
 metadata:
   author: Gokturk Bora Acikgoz
-  version: "0.3.0"
+  version: "0.3.1"
   category: cad-dfm
 ---
 
